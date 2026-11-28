@@ -1,7 +1,7 @@
 ---
 feature: balance-service
 title: Marketplace Balance Service: Delivery Plan
-status: draft
+status: approved
 version: 2
 architecture_version: 3
 updated: 2026-11-28
