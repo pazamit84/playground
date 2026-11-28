@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # intelliJ
 .idea
+
+# Build output of the balance service
+dist/
