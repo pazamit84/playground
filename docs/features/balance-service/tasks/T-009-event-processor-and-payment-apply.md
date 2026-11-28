@@ -38,25 +38,23 @@ until T-019 and T-020 land.
 - Metrics → T-033 (the consumer measures around `process`)
 
 ## Inputs from dependencies
-- T-006: `CanonicalEvent`, `PaymentEvent`, `RefundEvent`, `PayoutEvent`, `ParseResult` from
-  `src/ingestion/index.ts`; `FailureReason`, `ProcessOutcome`, `EventProcessor` from
-  `src/ledger/processor-types.ts`. A failed `ParseResult` has
-  `{ ok: false; eventId; eventType: 'payment'|'refund'|'payout'|'unknown'; reason: 'invalid_data'; detail; payload }`.
-- T-007: `postToLedger(tx, posting, appliedAt) → { entryId, balanceAfterMinor }`,
-  `lockPayment(tx, paymentId)` (`src/ledger/ledger-repository.ts`);
-  `applyFeeAggregates(tx, { platformId, vendorId, currency, occurredAt, deltaMinor })`;
-  `insertProcessedEvent(tx, { eventId, eventType, receivedAt }) → boolean`;
-  `ensureVendor(tx, platformId, vendorId, firstEventId)`. The rule: vendor postings first,
-  aggregates, platform_fee posting last.
-- T-008: `insertFailedIssue(q, {...})` and `insertPendingIssue(tx, { eventId, payload, paymentId, now, retryUntil })`
-  from `src/ledger/issue-repository.ts`.
-- T-005: `platformExists(q, platformId)` (`src/platforms/index.ts`);
-  `findRuleInEffect(tx, platformId, vendorId, at) → FeeRule { versionId, ratePpm, fixedAmounts } | null`
-  (`src/fee-rules/index.ts`); `createRuleVersion` (tests only).
-- T-002: `calculateFee(grossMinor, { ratePpm, fixedMinor })` from `src/domain/index.ts`.
-- T-003: `Db`, `Tx`, `withTransaction`; `createTestDatabase()`. T-001: `Clock`, `createTestClock`,
-  `Logger`, `NotImplementedError`.
-- T-004: table `payment(payment_id PK, platform_id, vendor_id, currency, gross_minor, fee_minor, refunded_minor default 0, refunded_fee_minor default 0, fee_rule_version_id, event_id, occurred_at, recorded_at)`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-006 | `src/ingestion/index.ts` | `CanonicalEvent`, `PaymentEvent`, `RefundEvent`, `PayoutEvent`, `ParseResult` |
+| T-006 | `src/ledger/processor-types.ts` | `FailureReason`, `ProcessOutcome`, `EventProcessor` |
+| T-007 | `src/ledger/ledger-repository.ts` | `postToLedger`, `lockPayment` |
+| T-007 | `src/ledger/aggregate-repository.ts` | `applyFeeAggregates` |
+| T-007 | `src/ledger/processed-event-repository.ts` | `insertProcessedEvent` |
+| T-007 | `src/ledger/vendor-repository.ts` | `ensureVendor` |
+| T-008 | `src/ledger/issue-repository.ts` | `insertFailedIssue`, `insertPendingIssue` |
+| T-005 | `src/platforms/index.ts` | `platformExists` |
+| T-005 | `src/fee-rules/index.ts` | `findRuleInEffect`, `FeeRule`; `createRuleVersion` (tests only) |
+| T-004 | `migrations/0002_ledger-schema.sql` | table `payment` |
+| T-002 | `src/domain/index.ts` | `calculateFee` |
+| T-003 | `src/db/index.ts`, `test/support/db.ts` | `Db`, `Tx`, `withTransaction`; `createTestDatabase()` |
+| T-001 | `src/shared/clock.ts`, `src/shared/logger.ts`, `src/shared/errors.ts` | `Clock`, `createTestClock`, `Logger`, `NotImplementedError` |
+
+- Posting order inside one transaction: vendor postings first, then the fee aggregates, then the platform_fee posting last.
 
 ## Implementation details
 **Files**

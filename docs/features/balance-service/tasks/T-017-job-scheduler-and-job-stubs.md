@@ -33,9 +33,11 @@ instance at a time, survives job errors and stops cleanly.
 - Starting the scheduler in `src/worker/main.ts` → T-018
 
 ## Inputs from dependencies
-- T-003: `Db` (`src/db/index.ts`), `createTestDatabase()`.
-- T-006: `EventProcessor` (`src/ledger/processor-types.ts`).
-- T-001: `Clock`, `createTestClock`, `Logger`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-003 | `src/db/index.ts`, `test/support/db.ts` | `Db`; `createTestDatabase()` |
+| T-006 | `src/ledger/processor-types.ts` | `EventProcessor` |
+| T-001 | `src/shared/clock.ts`, `src/shared/logger.ts` | `Clock`, `createTestClock`, `Logger` |
 
 ## Implementation details
 **Files**

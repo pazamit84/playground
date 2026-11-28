@@ -36,9 +36,6 @@ building blocks every other task imports. It is the **only** task that adds libr
 - Role entrypoints (`src/worker/main.ts`, `src/api/main.ts`), Dockerfile → T-018
 - OpenTelemetry bootstrap and the `--import` flag on the start scripts → T-033
 
-## Inputs from dependencies
-None.
-
 ## Implementation details
 **Files**
 | Action | Path | Notes |

@@ -34,10 +34,14 @@ well under a second.
 - Platform and fee-rule repositories → T-005
 
 ## Inputs from dependencies
-- T-001: `pg`, `@types/pg`, `node-pg-migrate`, `testcontainers`, `@testcontainers/postgresql` and
-  `vitest` are installed. `npm run migrate` is `node-pg-migrate up --migrations-dir migrations`
-  (it reads `DATABASE_URL`). `vitest.config.ts` exists without `globalSetup`. `Logger` and
-  `createLogger` come from `src/shared/logger.ts`. `npm run check` includes `biome check .`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-001 | `package.json` | `pg`, `@types/pg`, `node-pg-migrate`, `testcontainers`, `@testcontainers/postgresql`, `vitest` (installed); the `migrate` script |
+| T-001 | `vitest.config.ts` | the config (no `globalSetup` yet) |
+| T-001 | `src/shared/logger.ts` | `Logger`, `createLogger` |
+
+- `npm run migrate` runs `node-pg-migrate up --migrations-dir migrations` and reads `DATABASE_URL`.
+- `npm run check` already includes `biome check .`.
 
 ## Implementation details
 **Files**

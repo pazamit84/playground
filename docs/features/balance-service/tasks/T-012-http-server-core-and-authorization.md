@@ -38,11 +38,15 @@ problem bodies below.
 - The generated cross-tenant suite over every route → T-035
 
 ## Inputs from dependencies
-- T-011: `routeTable`, `RouteDefinition`, `RouteSchema`, `HandlerContext`, `HandlerResult`, `Claims`,
-  `Authenticator`, `ApiDeps`, `TenantScope` (`src/api/types.ts`); `ApiError`, `ApiErrorCode`,
-  `UnauthenticatedError` (`src/api/api-error.ts`); `problem` and the other schemas
-  (`src/api/contracts/common.ts`). Route URLs use `{param}` syntax.
-- T-003: `createTestDatabase()`, `Db`. T-001: `Config` (`readApiPlatforms: '*' | ReadonlySet<string>`), `Role`, `Logger`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-011 | `src/api/types.ts` | `routeTable`, `RouteDefinition`, `RouteSchema`, `HandlerContext`, `HandlerResult`, `Claims`, `Authenticator`, `ApiDeps`, `TenantScope` |
+| T-011 | `src/api/api-error.ts` | `ApiError`, `ApiErrorCode`, `UnauthenticatedError` |
+| T-011 | `src/api/contracts/common.ts` | `problem` and the other shared schemas |
+| T-003 | `src/db/index.ts`, `test/support/db.ts` | `Db`; `createTestDatabase()` |
+| T-001 | `src/config/env.ts`, `src/shared/identity.ts`, `src/shared/logger.ts` | `Config` (`readApiPlatforms`), `Role`, `Logger` |
+
+- Route URLs in the route table use `{param}` syntax.
 
 ## Implementation details
 **Files**

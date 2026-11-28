@@ -34,9 +34,15 @@ cross-tenant test suite (T-035) and the OpenAPI file (T-036) all read it.
 - Handler bodies → T-014, T-015, T-016, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-038, T-039, T-040
 
 ## Inputs from dependencies
-- T-006: `EventProcessor`, `FAILURE_REASONS`, `FailureReason` from `src/ledger/processor-types.ts`.
-- T-001: `Role`, `ROLES` (`src/shared/identity.ts`), `Config` (`src/config/env.ts`), `Clock`,
-  `Logger`; `zod@^4.6.7`. T-003 is **not** required: use `import type { Pool } from 'pg'` for `ApiDeps.db`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-006 | `src/ledger/processor-types.ts` | `EventProcessor`, `FAILURE_REASONS`, `FailureReason` |
+| T-001 | `src/shared/identity.ts` | `Role`, `ROLES` |
+| T-001 | `src/config/env.ts` | `Config` |
+| T-001 | `src/shared/clock.ts`, `src/shared/logger.ts` | `Clock`, `Logger` |
+| T-001 | `package.json` | `zod` (installed) |
+
+- T-003 is **not** a dependency. Type `ApiDeps.db` with `import type { Pool } from 'pg'`.
 
 ## Implementation details
 **Files**

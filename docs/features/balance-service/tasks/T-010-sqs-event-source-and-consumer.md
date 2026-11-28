@@ -35,10 +35,12 @@ LocalStack).
 - Queue, DLQ and redrive provisioning → infrastructure (outside this plan)
 
 ## Inputs from dependencies
-- T-006 (`src/ingestion/index.ts`): `parseCanonicalEvent(candidate, now)`, `EventMapper`,
-  `identityMapper`, `ParseResult`. From `src/ledger/processor-types.ts`: `EventProcessor`
-  (`process(event)`, `recordInvalid(failedParse)`) and `ProcessOutcome`.
-- T-001: `Clock`, `Logger`; `@aws-sdk/client-sqs`, `@testcontainers/localstack` installed.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-006 | `src/ingestion/index.ts` | `parseCanonicalEvent`, `EventMapper`, `identityMapper`, `ParseResult` |
+| T-006 | `src/ledger/processor-types.ts` | `EventProcessor` (`process`, `recordInvalid`), `ProcessOutcome` |
+| T-001 | `src/shared/clock.ts`, `src/shared/logger.ts` | `Clock`, `Logger` |
+| T-001 | `package.json` | `@aws-sdk/client-sqs`, `@testcontainers/localstack` (installed) |
 
 ## Implementation details
 **Files**

@@ -34,10 +34,10 @@ types exist.
 - Publishing the JSON Schema file → T-036 (uses `canonicalEventWireSchema` from here)
 
 ## Inputs from dependencies
-- T-002 (`src/domain/index.ts`): `minorUnitExponent(currency)` (throws `UnsupportedCurrencyError`),
-  `toMinor(amount, currency)` (throws `InvalidAmountError` on bad format or excess scale), and
-  `MAX_EVENT_AMOUNT_MINOR = 10n ** 15n`.
-- T-001: `zod@^4.6.7`, `node:crypto` (standard library).
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-002 | `src/domain/index.ts` | `minorUnitExponent`, `toMinor`, `UnsupportedCurrencyError`, `InvalidAmountError`, `MAX_EVENT_AMOUNT_MINOR` |
+| T-001 | `package.json` | `zod` (installed) |
 
 ## Implementation details
 **Files**

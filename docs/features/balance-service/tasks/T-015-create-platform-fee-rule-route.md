@@ -32,20 +32,16 @@ key reuse return the exact errors below.
 - The rule storage logic (already in T-005)
 
 ## Inputs from dependencies
-- T-011: `schema` in `src/api/contracts/create-platform-fee-rule.ts`: params `{ platformId }`,
-  headers `{ 'idempotency-key'?: string 1–128 }`, body
-  `z.strictObject({ percentage: /^\d{1,3}(\.\d{1,4})?$/, fixed_amounts?: Record<ISO code, /^\d+(\.\d+)?$/>, effective_from?: RFC 3339 })`,
-  response 201 `feeRuleVersionOut` (`{ id, platform_id, vendor_id, percentage: string|null, fixed_amounts: Record<string,string>, inherit_default, effective_from, created_at, created_by }`).
-  Route roles: platform_admin, operator. Tenant: platform. `ApiError` codes include
-  `invalid_request`, `not_found`, `idempotency_key_reused` and `effective_from_in_past`.
-- T-005 (`src/fee-rules/index.ts`): `createRuleVersion(db, input: CreateRuleInput, actor, now)`, `CreateRuleInput`
-  (`{ platformId, vendorId, ratePpm, fixedAmounts: Record<string, bigint>, effectiveFrom, idempotencyKey, requestHash }`),
-  `FeeRuleVersion`, `PlatformNotFoundError`, `EffectiveFromInPastError`, `IdempotencyConflictError`,
-  `InvalidFeeRuleError`. It handles the 5 s tolerance, the operator back-dating exception for a
-  platform's first rule, and idempotent replay.
-- T-002 (`src/domain/index.ts`): `percentToPpm` (throws `InvalidPercentageError`), `ppmToPercent`,
-  `toMinor(amount, currency)` (throws `InvalidAmountError`, `UnsupportedCurrencyError`), `fromMinor`.
-- T-012: `createTestApi`, `bearer` (`test/support/api.ts`), and `TestClock` via `overrides.clock`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-011 | `src/api/contracts/create-platform-fee-rule.ts` | `schema` (roles platform_admin and operator, tenant `platform`), `feeRuleVersionOut` |
+| T-011 | `src/api/routes/create-platform-fee-rule.ts` | the stub `handler` you replace |
+| T-011 | `src/api/api-error.ts` | `ApiError` (codes `invalid_request`, `not_found`, `idempotency_key_reused`, `effective_from_in_past`) |
+| T-005 | `src/fee-rules/index.ts` | `createRuleVersion`, `CreateRuleInput`, `FeeRuleVersion`, `PlatformNotFoundError`, `EffectiveFromInPastError`, `IdempotencyConflictError`, `InvalidFeeRuleError` |
+| T-002 | `src/domain/index.ts` | `percentToPpm`, `InvalidPercentageError`, `ppmToPercent`, `toMinor`, `InvalidAmountError`, `UnsupportedCurrencyError`, `fromMinor` |
+| T-012 | `test/support/api.ts` | `createTestApi` (a `TestClock` via `overrides.clock`), `bearer` |
+
+- `createRuleVersion` already handles the 5 s tolerance, the operator back-dating exception for a platform's first rule, and idempotent replay. Don't reimplement them in the handler.
 
 ## Implementation details
 **Files**
@@ -58,18 +54,13 @@ key reuse return the exact errors below.
 
 **Follow the pattern in:** `src/api/routes/create-platform.ts` (T-014) if merged.
 
-**Libraries**
-| Library and version | Use it for | Add to manifest in this task? |
-|---------------------|------------|-------------------------------|
-| none new (`node:crypto` for sha256) | | no |
-
 **Contracts to implement** (do not change)
 ```ts
 // src/api/fee-rule-body.ts
 export interface ParsedRuleBody { ratePpm: number | null; fixedAmounts: Record<string, bigint>; effectiveFrom: Date | null }
 export function parseRuleBody(body: { percentage?: string; fixed_amounts?: Record<string, string>;
   inherit_default?: true; effective_from?: string }): ParsedRuleBody;    // throws ApiError(400, 'invalid_request', …)
-export function requestHashOf(scope: { platformId: string; vendorId: string | null }, body: unknown): string; // sha256 hex of stable JSON {scope, body}
+export function requestHashOf(scope: { platformId: string; vendorId: string | null }, body: unknown): string; // sha256 hex (node:crypto) of stable JSON {scope, body}
 export function serializeRuleVersion(v: FeeRuleVersion): z.infer<typeof feeRuleVersionOut>;
 export function mapRuleError(err: unknown): never;  // known fee-rule errors → ApiError, otherwise rethrow
 ```

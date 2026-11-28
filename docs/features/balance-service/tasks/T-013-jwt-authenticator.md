@@ -30,10 +30,15 @@ this one file, so the library can be swapped (OQ-7).
 - Wiring into `src/api/main.ts` → T-018
 
 ## Inputs from dependencies
-- T-011: `Authenticator`, `Claims` (`src/api/types.ts`), `UnauthenticatedError` (`src/api/api-error.ts`).
-- T-001: `Role`, `ROLES` (`src/shared/identity.ts`); `jose@^6.2.18` installed. The config fields
-  are `oidc.issuer`, `oidc.audience` (default `balance-service`), `oidc.jwksUrl` and
-  `oidc.claimRole | claimPlatformId | claimVendorId` (defaults `role`, `platform_id`, `vendor_id`).
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-011 | `src/api/types.ts` | `Authenticator`, `Claims` |
+| T-011 | `src/api/api-error.ts` | `UnauthenticatedError` |
+| T-001 | `src/shared/identity.ts` | `Role`, `ROLES` |
+| T-001 | `src/config/env.ts` | `Config.oidc` (`issuer`, `audience`, `jwksUrl`, `claimRole`, `claimPlatformId`, `claimVendorId`) |
+| T-001 | `package.json` | `jose` (installed) |
+
+- Config defaults: `oidc.audience` is `balance-service`, and the claim names are `role`, `platform_id` and `vendor_id`.
 
 ## Implementation details
 **Files**

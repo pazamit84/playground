@@ -33,9 +33,11 @@ exactly, and applies and reverts cleanly.
 - Any TypeScript repository code → T-007, T-008 and later tasks
 
 ## Inputs from dependencies
-- T-003: migration 0001 (`platform`, `vendor`, `fee_rule_version`), the SQL migration format
-  (`-- Up Migration` / `-- Down Migration`), `createTestDatabase()` from `test/support/db.ts`
-  (applies all migrations automatically), and `createPool`, which returns `bigint` for `int8`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-003 | `migrations/0001_*.sql` | tables `platform`, `vendor`, `fee_rule_version`; the SQL migration format (`-- Up Migration` / `-- Down Migration`) |
+| T-003 | `test/support/db.ts` | `createTestDatabase()` (applies every migration) |
+| T-003 | `src/db/index.ts` | `createPool` (returns `bigint` for `int8`) |
 
 ## Implementation details
 **Files**

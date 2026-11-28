@@ -30,15 +30,17 @@ The route returns the vendor's balances sorted by currency, with the empty and n
 - Platform-wide lists → T-026
 
 ## Inputs from dependencies
-- T-011: `schema` in `src/api/contracts/get-vendor-balances.ts`: params `{ platformId, vendorId }`,
-  query `{ as_of?: RFC 3339 }`, response 200
-  `{ platform_id, vendor_id, as_of: string|null, balances: { currency, amount, last_applied_at: string|null, last_occurred_at: string|null }[] }`.
-  Roles: vendor_admin, platform_admin, operator. Tenant: platform_vendor (the server already
-  enforced it). `ApiError`.
-- T-004: `vendor_balance(platform_id, vendor_id, currency, balance_minor, last_entry_id, last_applied_at, last_occurred_at, negative_since)`
-  with PK `(platform_id, vendor_id, currency)`. `vendor(platform_id, vendor_id)`.
-- T-002: `fromMinor(minor, currency)` from `src/domain/index.ts` (already merged through T-012's chain).
-- T-012: `createTestApi`, `bearer`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-011 | `src/api/contracts/get-vendor-balances.ts` | `schema` (roles vendor_admin, platform_admin, operator; tenant `platform_vendor`) |
+| T-011 | `src/api/routes/get-vendor-balances.ts` | the stub `handler` you replace |
+| T-011 | `src/api/api-error.ts` | `ApiError` |
+| T-004 | `migrations/0002_ledger-schema.sql` | table `vendor_balance` |
+| T-003 | `migrations/0001_*.sql`, `src/db/index.ts` | table `vendor`; `Queryable` |
+| T-002 | `src/domain/index.ts` | `fromMinor` (merged through T-012's dependency chain) |
+| T-012 | `test/support/api.ts` | `createTestApi`, `bearer` |
+
+- The server has already enforced the tenant rule before the handler runs.
 
 ## Implementation details
 **Files**
@@ -51,11 +53,6 @@ The route returns the vendor's balances sorted by currency, with the empty and n
 **Follow the pattern in:** `src/api/routes/create-platform.ts` (T-014) if merged.
 Read-side query files live under `src/ledger/read/`. Each one is owned by the route task that
 creates it and is imported by path (no barrel, so there is no shared hotspot file).
-
-**Libraries**
-| Library and version | Use it for | Add to manifest in this task? |
-|---------------------|------------|-------------------------------|
-| none new | | no |
 
 **Contracts to implement**
 ```ts

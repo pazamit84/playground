@@ -31,7 +31,9 @@ below exactly, and the unit tests prove the acceptance-criteria arithmetic.
 - Parsing fee-rule request bodies → T-015
 
 ## Inputs from dependencies
-- T-001: the project scaffold, `npm test`, and the `.ts` import-extension convention.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-001 | `package.json`, `vitest.config.ts` | the scaffold, `npm test`, the `.ts` import-extension convention |
 
 ## Implementation details
 **Files**

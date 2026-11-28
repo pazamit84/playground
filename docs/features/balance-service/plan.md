@@ -2,7 +2,7 @@
 feature: balance-service
 title: Marketplace Balance Service: Delivery Plan
 status: draft
-version: 1
+version: 2
 architecture_version: 3
 updated: 2026-11-28
 ---
@@ -11,7 +11,8 @@ updated: 2026-11-28
 
 > **Approval gate:** `status` stays `draft` until the user reviews this plan and its task files and
 > approves them, either by setting `approved` themselves or by explicitly telling Claude to.
-> Approving this plan approves every task file in `tasks/`.
+> Approving this plan approves every task file in `tasks/` and the outlines of milestones that
+> aren't detailed yet. Detailing a milestone later is a change and needs a new approval.
 > `/delivery:developer` (the task board) refuses to claim any task until then. Any later change to the
 > plan or to a task's definition resets `status` to `draft` and needs a new approval.
 > Developers setting a task's own `status: done` doesn't count as a change.
@@ -20,6 +21,11 @@ Based on [architecture.md](architecture.md) v3 and [product.md](product.md) v1.
 Task status is **not** tracked here. Run `/delivery:board status --feature balance-service` for live progress.
 
 ## How the work is sliced
+- **Detailed just in time.** Only M1 has task files. M2–M5 are fully planned here (goal, exit
+  criteria, demo, tasks with sizes, dependencies and contracts), but their task files are written
+  against the merged code with `/delivery:tech-lead balance-service detail M#` when their
+  dependencies have merged. Plan v1 (commit `6d711e0`) has draft task files for T-019…T-040 that
+  can serve as a starting point, but the merged code wins wherever they differ.
 - **Contracts first, stubs everywhere.** Shared contracts come first:
   - the schema (T-003, T-004)
   - the event and processor types (T-006)
@@ -42,13 +48,17 @@ Task status is **not** tracked here. Run `/delivery:board status --feature balan
   task edits it (see D-1).
 
 ## Milestones
-| ID | Goal | Exit criteria (ACs passing) | Demo | Tasks |
-|----|------|-----------------------------|------|-------|
-| M1 | **Walking skeleton:** a payment on SQS becomes a balance readable through the authenticated API. Fee rules, platforms, idempotency, invalid and failed events | AC-1, AC-2, AC-3, AC-4, AC-9, AC-12, AC-14, AC-15, AC-17, AC-19, AC-25 | `npm test -- test/e2e/walking-skeleton.test.ts`: register P1 and its rule via the API, publish a payment to LocalStack SQS, read 89.70 USD back, republish, still 89.70 | T-001 … T-018 |
-| M2 | **Refunds, payouts and failed-event operations:** proportional fee reversal, out-of-order refunds, 24 h expiry, payouts, negative flags, operator list and reprocess | AC-5, AC-6, AC-7, AC-8, AC-10, AC-11, AC-13 | The integration tests of T-019, T-022, T-023, T-024: refund before payment → both applied. P2 payment fails `no_fee_rule` → operator creates the rule → `POST /v1/ops/failed-events/reprocess` → applied | T-019 … T-024 |
-| M3 | **Read API and fee reporting:** history, platform vendor list, platform fee balances, fee report, rule history | AC-18, AC-20, AC-21 | The route integration tests: AC-20 history paging, AC-21 November fee report = 15.45 USD, AC-18 tenant denial | T-025 … T-029 |
-| M4 | **Correctness, security and operations hardening:** append-only DB guards, daily reconciliation, partition upkeep, metrics and gauges, cross-tenant suite, published contracts, load tooling | AC-23 (scaled down in CI). AC-24 in the perf environment per `load-test.md`. NFR-4, NFR-7, NFR-9, NFR-10, NFR-12 | A reconciliation run report with 0 discrepancies, then detecting an injected corruption. `/metrics` output. The cross-tenant suite green. `contracts/openapi.json` | T-030 … T-037 |
-| M5 | **"Next" release scope (FR-22, FR-25, FR-26):** vendor fee overrides, effective-rule read, balances `as_of` | AC-16, AC-22 | Override V1 to 5% → its next payment's fee is 5.00. `GET …/balances?as_of=2026-11-10T23:59:00Z` returns 89.70 | T-038 … T-040 |
+| ID | Goal | Exit criteria (ACs passing) | Demo | Tasks | Detail |
+|----|------|-----------------------------|------|-------|--------|
+| M1 | **Walking skeleton:** a payment on SQS becomes a balance readable through the authenticated API. Fee rules, platforms, idempotency, invalid and failed events | AC-1, AC-2, AC-3, AC-4, AC-9, AC-12, AC-14, AC-15, AC-17, AC-19, AC-25 | `npm test -- test/e2e/walking-skeleton.test.ts`: register P1 and its rule via the API, publish a payment to LocalStack SQS, read 89.70 USD back, republish, still 89.70 | T-001 … T-018 | detailed |
+| M2 | **Refunds, payouts and failed-event operations:** proportional fee reversal, out-of-order refunds, 24 h expiry, payouts, negative flags, operator list and reprocess | AC-5, AC-6, AC-7, AC-8, AC-10, AC-11, AC-13 | The integration tests of T-019, T-022, T-023, T-024: refund before payment → both applied. P2 payment fails `no_fee_rule` → operator creates the rule → `POST /v1/ops/failed-events/reprocess` → applied | T-019 … T-024 | outline |
+| M3 | **Read API and fee reporting:** history, platform vendor list, platform fee balances, fee report, rule history | AC-18, AC-20, AC-21 | The route integration tests: AC-20 history paging, AC-21 November fee report = 15.45 USD, AC-18 tenant denial | T-025 … T-029 | outline |
+| M4 | **Correctness, security and operations hardening:** append-only DB guards, daily reconciliation, partition upkeep, metrics and gauges, cross-tenant suite, published contracts, load tooling | AC-23 (scaled down in CI). AC-24 in the perf environment per `load-test.md`. NFR-4, NFR-7, NFR-9, NFR-10, NFR-12 | A reconciliation run report with 0 discrepancies, then detecting an injected corruption. `/metrics` output. The cross-tenant suite green. `contracts/openapi.json` | T-030 … T-037 | outline |
+| M5 | **"Next" release scope (FR-22, FR-25, FR-26):** vendor fee overrides, effective-rule read, balances `as_of` | AC-16, AC-22 | Override V1 to 5% → its next payment's fee is 5.00. `GET …/balances?as_of=2026-11-10T23:59:00Z` returns 89.70 | T-038 … T-040 | outline |
+
+`detailed` milestones have task files in `tasks/`. `outline` milestones are planned here only.
+Their task IDs are reserved, and nobody can claim them until they're detailed with
+`/delivery:tech-lead balance-service detail M#` once the work they depend on is merged.
 
 The MVP (product brief §11) is M1–M4. M5 is the brief's "Next" release, but the design covers it,
 so it is planned now and can ship when wanted.
@@ -123,7 +133,7 @@ flowchart LR
   T017 & T019 & T021 --> T022
   T012 & T021 --> T023
   T012 & T019 & T020 --> T024
-  T004 & T012 --> T025
+  T004 & T012 & T016 --> T025
   T004 & T005 & T012 --> T026 & T027 & T028
   T015 --> T029
   T019 & T020 & T021 --> T030
@@ -154,14 +164,16 @@ Everything else in M2–M5 hangs off T-009 or T-012.
 | D (API platform) | T-011, T-012, T-013 | T-006 |
 | E (M1 routes) | T-014, T-015, T-016 | T-012 (+ T-005 for T-014, T-015) |
 | F (event types) | T-019, T-020, T-021 in parallel, then T-022, T-024 | T-009 |
-| G (read routes) | T-025, T-026, T-027, T-028 in parallel | T-012 (they don't wait for M2) |
+| G (read routes) | T-026, T-027, T-028 in parallel, T-025 | T-012 (they don't wait for M2). T-025 also waits for T-016 and reuses its `vendorExists` |
 | H (ops routes) | T-023 | T-021 |
 | I (jobs) | T-017, then T-032 | T-003 + T-006 |
 | J (hardening) | T-030 → T-031 → T-034, T-033, T-035, T-036, T-037 | see the graph. T-035 and T-036 can start as soon as T-012 merges |
 | K (next release) | T-038, T-039, T-040 | T-015 / T-016 + T-027 |
 
-Maximum parallelism is **12 tasks at once**, right after T-009, T-012 and T-005 merge:
-T-014, T-015, T-016, T-019, T-020, T-021, T-025, T-026, T-027, T-028, T-035, T-036.
+Maximum parallelism is **11 tasks ready at once**, right after T-005, T-009 and T-012 merge:
+T-014, T-015, T-016, T-019, T-020, T-021, T-026, T-027, T-028, T-035, T-036. That needs M2–M4
+detailed. Within M1, the only detailed milestone, up to **6** run in parallel: T-005, T-007, T-008,
+T-010, T-011 and T-017.
 
 ## Acceptance criteria coverage
 | AC | Task(s) | Test level |
@@ -198,25 +210,6 @@ Non-functional coverage:
 - NFR-7: T-012, T-035. NFR-8: T-003 (TLS via URL), T-001 (log redaction).
 - NFR-9: T-005, T-030. NFR-10: T-033, T-034. NFR-12: T-011, T-036.
 
-## Contract coverage (architecture §7)
-| Contract | Implemented by |
-|----------|----------------|
-| §7.1 Canonical event v1 (schema, validation, failure reasons) | T-006 (published as JSON Schema by T-036) |
-| §7.2 Common: auth header, money format, pagination, problem+json, tenant rule | T-012 (schemas in T-011) |
-| §7.2 GET …/vendors/{v}/balances | T-016 (`as_of` parameter: T-040) |
-| §7.2 GET …/vendors/{v}/transactions | T-025 |
-| §7.2 GET …/vendor-balances | T-026 |
-| §7.2 GET …/balances (platform) | T-027 (`as_of` parameter: T-040) |
-| §7.2 GET …/fees | T-028 |
-| §7.3 POST …/fee-rules (default) | T-015 |
-| §7.3 POST …/vendors/{v}/fee-rules (override) | T-038 |
-| §7.3 GET …/fee-rules | T-029 |
-| §7.3 GET …/vendors/{v}/fee-rule | T-039 |
-| §7.4 POST /v1/platforms | T-014 |
-| §7.4 GET /v1/ops/failed-events, POST /v1/ops/failed-events/reprocess | T-023 |
-| §7.4 GET /v1/ops/negative-balances | T-024 |
-| §7.5 Versioning policy | T-036 |
-
 ## Refinements to the architecture's contracts
 These are small, additive and recorded in the task files. None changes behavior the architecture specifies.
 - **Repository signatures** take the DB handle as their first parameter (`createRuleVersion(db, …)`,
@@ -235,48 +228,51 @@ These are small, additive and recorded in the task files. None changes behavior 
 - **`as_of` is rejected with 400** on the two balance routes until T-040 lands (M1–M4).
 
 ## Task index
-| ID | Title | Milestone | Size | Depends on |
-|----|-------|-----------|------|------------|
-| T-001 | Scaffold the TypeScript project with all dependencies, config loader, logger, lint/format and CI | M1 | M | — |
-| T-002 | Implement exact money math (ISO 4217 table, minor units, fees, refund reversal) | M1 | M | T-001 |
-| T-003 | Add the Postgres pool, transaction helper, migration runner, test-database fixture and the platform/fee-rule schema | M1 | M | T-001 |
-| T-004 | Add migration 0002 with the ledger, balance, aggregate and event-bookkeeping tables | M1 | M | T-003 |
-| T-005 | Implement the platform repository and fee-rule versioning (create, lookup in effect) with read-query stubs | M1 | L | T-003 |
-| T-006 | Implement the canonical event v1 parser and the EventProcessor contract types | M1 | M | T-002 |
-| T-007 | Implement the ledger write repositories (postings with balance update, fee aggregates, idempotency marker, vendor upsert, payment lock) | M1 | M | T-004 |
-| T-008 | Implement the event_issue repository for pending and failed events | M1 | M | T-004, T-006 |
-| T-009 | Implement the EventProcessor (exactly-once process, invalid recording) and the payment apply path | M1 | L | T-005, T-006, T-007, T-008 |
-| T-010 | Implement the EventSource port, the SQS adapter and the consumer loop with ack-after-commit | M1 | M | T-006 |
-| T-011 | Define the API contracts (route table, zod request/response schemas, handler types) with stub handlers for all 13 routes | M1 | L | T-006 |
-| T-012 | Build the Fastify server (zod validation, problem+json errors, tenant authorization, rate limit, cursors, health, OpenAPI) | M1 | L | T-003, T-011 |
-| T-013 | Implement the OIDC JWT authenticator with cached JWKS and configurable claim names | M1 | M | T-011 |
-| T-014 | Implement POST /v1/platforms (operator registers a platform) | M1 | S | T-005, T-012 |
-| T-015 | Implement POST /v1/platforms/{platformId}/fee-rules with idempotency and the shared fee-rule body helpers | M1 | M | T-005, T-012 |
-| T-016 | Implement GET /v1/platforms/{platformId}/vendors/{vendorId}/balances (current balances) | M1 | S | T-004, T-012 |
-| T-017 | Implement the worker job scheduler with advisory-lock leadership and no-op stubs for the four jobs | M1 | M | T-003, T-006 |
-| T-018 | Wire the worker and api entrypoints, add the Dockerfile and prove the walking skeleton end to end | M1 | M | T-009, T-010, T-013, T-014, T-015, T-016, T-017 |
-| T-019 | Apply refunds with proportional fee reversal, park refunds for unknown payments, and apply them when the payment arrives | M2 | L | T-009 |
-| T-020 | Apply payouts as vendor debits, with duplicate and unknown-platform handling | M2 | S | T-009 |
-| T-021 | Implement EventProcessor.reprocess for failed and pending events | M2 | M | T-009 |
-| T-022 | Implement the PendingSweeper job (retry pending refunds whose payment exists, expire after 24 h) | M2 | S | T-017, T-019, T-021 |
-| T-023 | Implement the operator failed-events list and reprocess routes, plus the failed-events runbook | M2 | M | T-012, T-021 |
-| T-024 | Implement GET /v1/ops/negative-balances and prove the AC-11 negative-balance scenario | M2 | S | T-012, T-019, T-020 |
-| T-025 | Implement GET /v1/platforms/{platformId}/vendors/{vendorId}/transactions with filters and keyset pagination | M3 | M | T-004, T-012 |
-| T-026 | Implement GET /v1/platforms/{platformId}/vendor-balances sorted by balance with keyset pagination | M3 | M | T-004, T-005, T-012 |
-| T-027 | Implement GET /v1/platforms/{platformId}/balances (platform fee balances) | M3 | S | T-004, T-005, T-012 |
-| T-028 | Implement GET /v1/platforms/{platformId}/fees (fee report from daily and monthly aggregates) | M3 | M | T-004, T-005, T-012 |
-| T-029 | Implement listRuleVersions and GET /v1/platforms/{platformId}/fee-rules | M3 | M | T-015 |
-| T-030 | Add migration 0003 with the application DB role, restricted grants and append-only triggers | M4 | M | T-019, T-020, T-021 |
-| T-031 | Implement the daily checkpointed reconciliation job and migration 0004 | M4 | L | T-017, T-019, T-020, T-030 |
-| T-032 | Implement the PartitionMaintenance job (create ledger partitions 3 months ahead, report default-partition rows) | M4 | S | T-004, T-017 |
-| T-033 | Add OpenTelemetry metrics and tracing, the Prometheus /metrics endpoint, and wire the consumer and HTTP observers | M4 | M | T-018 |
-| T-034 | Implement the GaugeRefresher job that publishes failed, pending, negative, reconciliation and partition gauges | M4 | S | T-031, T-032, T-033 |
-| T-035 | Add the generated cross-tenant authorization test suite over every route, role and tenant | M4 | M | T-012 |
-| T-036 | Publish the OpenAPI document and the canonical event JSON Schema as checked-in contracts with drift tests | M4 | S | T-012 |
-| T-037 | Add the SQS event publisher, the read-mix load script and the performance test runbook | M4 | M | T-018 |
-| T-038 | Implement POST /v1/platforms/{platformId}/vendors/{vendorId}/fee-rules (vendor overrides and inherit_default) | M5 | M | T-009, T-015 |
-| T-039 | Implement getEffectiveRule and GET /v1/platforms/{platformId}/vendors/{vendorId}/fee-rule | M5 | M | T-015 |
-| T-040 | Support as_of on the vendor and platform balance routes (balances as of a past timestamp) | M5 | M | T-016, T-027 |
+Every task, outlined ones included. *Implements* lists the `architecture.md` §7 contracts the task
+implements. Each contract appears in exactly one row.
+
+| ID | Title | Milestone | Size | Depends on | Implements |
+|----|-------|-----------|------|------------|------------|
+| T-001 | Scaffold the TypeScript project with all dependencies, config loader, logger, lint/format and CI | M1 | M | — | — |
+| T-002 | Implement exact money math (ISO 4217 table, minor units, fees, refund reversal) | M1 | M | T-001 | — |
+| T-003 | Add the Postgres pool, transaction helper, migration runner, test-database fixture and the platform/fee-rule schema | M1 | M | T-001 | — |
+| T-004 | Add migration 0002 with the ledger, balance, aggregate and event-bookkeeping tables | M1 | M | T-003 | — |
+| T-005 | Implement the platform repository and fee-rule versioning (create, lookup in effect) with read-query stubs | M1 | L | T-003 | — |
+| T-006 | Implement the canonical event v1 parser and the EventProcessor contract types | M1 | M | T-002 | §7.1 Canonical event v1: schema, validation, failure reasons (published as JSON Schema by T-036) |
+| T-007 | Implement the ledger write repositories (postings with balance update, fee aggregates, idempotency marker, vendor upsert, payment lock) | M1 | M | T-004 | — |
+| T-008 | Implement the event_issue repository for pending and failed events | M1 | M | T-004, T-006 | — |
+| T-009 | Implement the EventProcessor (exactly-once process, invalid recording) and the payment apply path | M1 | L | T-005, T-006, T-007, T-008 | — |
+| T-010 | Implement the EventSource port, the SQS adapter and the consumer loop with ack-after-commit | M1 | M | T-006 | — |
+| T-011 | Define the API contracts (route table, zod request/response schemas, handler types) with stub handlers for all 13 routes | M1 | L | T-006 | — |
+| T-012 | Build the Fastify server (zod validation, problem+json errors, tenant authorization, rate limit, cursors, health, OpenAPI) | M1 | L | T-003, T-011 | §7.2 Common: auth header, money format, pagination, problem+json, tenant rule (schemas defined in T-011) |
+| T-013 | Implement the OIDC JWT authenticator with cached JWKS and configurable claim names | M1 | M | T-011 | — |
+| T-014 | Implement POST /v1/platforms (operator registers a platform) | M1 | S | T-005, T-012 | §7.4 POST /v1/platforms |
+| T-015 | Implement POST /v1/platforms/{platformId}/fee-rules with idempotency and the shared fee-rule body helpers | M1 | M | T-005, T-012 | §7.3 POST …/fee-rules (platform default) |
+| T-016 | Implement GET /v1/platforms/{platformId}/vendors/{vendorId}/balances (current balances) | M1 | S | T-004, T-012 | §7.2 GET …/vendors/{v}/balances, without `as_of` |
+| T-017 | Implement the worker job scheduler with advisory-lock leadership and no-op stubs for the four jobs | M1 | M | T-003, T-006 | — |
+| T-018 | Wire the worker and api entrypoints, add the Dockerfile and prove the walking skeleton end to end | M1 | M | T-009, T-010, T-013, T-014, T-015, T-016, T-017 | — |
+| T-019 | Apply refunds with proportional fee reversal, park refunds for unknown payments, and apply them when the payment arrives | M2 | L | T-009 | — |
+| T-020 | Apply payouts as vendor debits, with duplicate and unknown-platform handling | M2 | S | T-009 | — |
+| T-021 | Implement EventProcessor.reprocess for failed and pending events | M2 | M | T-009 | — |
+| T-022 | Implement the PendingSweeper job (retry pending refunds whose payment exists, expire after 24 h) | M2 | S | T-017, T-019, T-021 | — |
+| T-023 | Implement the operator failed-events list and reprocess routes, plus the failed-events runbook | M2 | M | T-012, T-021 | §7.4 GET /v1/ops/failed-events, POST /v1/ops/failed-events/reprocess |
+| T-024 | Implement GET /v1/ops/negative-balances and prove the AC-11 negative-balance scenario | M2 | S | T-012, T-019, T-020 | §7.4 GET /v1/ops/negative-balances |
+| T-025 | Implement GET /v1/platforms/{platformId}/vendors/{vendorId}/transactions with filters and keyset pagination | M3 | M | T-004, T-012, T-016 | §7.2 GET …/vendors/{v}/transactions |
+| T-026 | Implement GET /v1/platforms/{platformId}/vendor-balances sorted by balance with keyset pagination | M3 | M | T-004, T-005, T-012 | §7.2 GET …/vendor-balances |
+| T-027 | Implement GET /v1/platforms/{platformId}/balances (platform fee balances) | M3 | S | T-004, T-005, T-012 | §7.2 GET …/balances (platform), without `as_of` |
+| T-028 | Implement GET /v1/platforms/{platformId}/fees (fee report from daily and monthly aggregates) | M3 | M | T-004, T-005, T-012 | §7.2 GET …/fees |
+| T-029 | Implement listRuleVersions and GET /v1/platforms/{platformId}/fee-rules | M3 | M | T-015 | §7.3 GET …/fee-rules |
+| T-030 | Add migration 0003 with the application DB role, restricted grants and append-only triggers | M4 | M | T-019, T-020, T-021 | — |
+| T-031 | Implement the daily checkpointed reconciliation job and migration 0004 | M4 | L | T-017, T-019, T-020, T-030 | — |
+| T-032 | Implement the PartitionMaintenance job (create ledger partitions 3 months ahead, report default-partition rows) | M4 | S | T-004, T-017 | — |
+| T-033 | Add OpenTelemetry metrics and tracing, the Prometheus /metrics endpoint, and wire the consumer and HTTP observers | M4 | M | T-018 | — |
+| T-034 | Implement the GaugeRefresher job that publishes failed, pending, negative, reconciliation and partition gauges | M4 | S | T-031, T-032, T-033 | — |
+| T-035 | Add the generated cross-tenant authorization test suite over every route, role and tenant | M4 | M | T-012 | — |
+| T-036 | Publish the OpenAPI document and the canonical event JSON Schema as checked-in contracts with drift tests | M4 | S | T-012 | §7.5 Versioning policy |
+| T-037 | Add the SQS event publisher, the read-mix load script and the performance test runbook | M4 | M | T-018 | — |
+| T-038 | Implement POST /v1/platforms/{platformId}/vendors/{vendorId}/fee-rules (vendor overrides and inherit_default) | M5 | M | T-009, T-015 | §7.3 POST …/vendors/{v}/fee-rules (override) |
+| T-039 | Implement getEffectiveRule and GET /v1/platforms/{platformId}/vendors/{vendorId}/fee-rule | M5 | M | T-015 | §7.3 GET …/vendors/{v}/fee-rule |
+| T-040 | Support as_of on the vendor and platform balance routes (balances as of a past timestamp) | M5 | M | T-016, T-027 | §7.2 the `as_of` parameter of both balance routes |
 
 ## Decisions needed (defaults used by the plan)
 | # | Decision | Default in the plan | Blocking? |
@@ -288,6 +284,9 @@ These are small, additive and recorded in the task files. None changes behavior 
 | D-5 | The upstream message format (OQ-1) | Upstream publishes canonical v1 (`contracts/canonical-event.v1.schema.json`, T-036). A differing format needs a new `EventMapper` task | blocks go-live |
 
 ## Risks to the plan
+- **Outlines go stale as M1 lands.** When M2–M5 are detailed, paths and names come from the merged
+  code. The *Implements* column and the AC coverage stay binding. If a task has to be split or
+  merged, it gets a new ID, and every `depends_on` that names it is updated.
 - **Contract tasks are on every path (T-006, T-011, T-004).** A mistake there ripples into many
   tasks. Mitigation: review these PRs first and most carefully. The schemas are copied verbatim
   from the architecture.

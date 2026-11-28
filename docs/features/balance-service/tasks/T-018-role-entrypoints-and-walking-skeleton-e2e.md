@@ -32,20 +32,19 @@ AC-1 and AC-9 through real SQS (LocalStack), Postgres and HTTP.
 - Refund and payout handling → M2
 
 ## Inputs from dependencies
-- T-001: `loadConfig()` → `Config` (`databaseUrl`, `dbPoolSize`, `awsRegion`, `sqsQueueUrl`,
-  `sqsEndpoint`, `workerConcurrency`, `ingestionEnabled`, `httpPort`, `logLevel`, `oidc.*`),
-  `ConfigError`, `createLogger`, `systemClock`. The scripts `start:api` → `node dist/api/main.js`
-  and `start:worker` → `node dist/worker/main.js`.
-- T-003: `createPool(...)` (`src/db/index.ts`), `createTestDatabase()`.
-- T-009: `createEventProcessor({ db, clock, logger })` (`src/ledger/index.ts`).
-- T-010: `createSqsEventSource({ queueUrl, region, endpoint })`, `runConsumer({ source, mapper, processor, concurrency, signal, clock, logger })`,
-  `identityMapper` (`src/ingestion/index.ts`); `startSqs()` (`test/support/localstack.ts`).
-- T-012: `buildServer({ deps, authenticator })` (`src/api/server.ts`); `createTestApi`, `bearer`
-  (`test/support/api.ts`).
-- T-013: `createJwtAuthenticator({ issuer, audience, jwksUrl, claimNames })` (`src/api/auth.ts`).
-- T-014, T-015, T-016: working `POST /v1/platforms`, `POST /v1/platforms/{p}/fee-rules`,
-  `GET /v1/platforms/{p}/vendors/{v}/balances`.
-- T-017: `startScheduler(createJobs(), { db, clock, logger, processor })` → `{ stop() }`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-001 | `src/config/env.ts` | `loadConfig`, `Config`, `ConfigError` |
+| T-001 | `src/shared/logger.ts`, `src/shared/clock.ts` | `createLogger`, `systemClock` |
+| T-001 | `package.json` | scripts `start:api` (`node dist/api/main.js`) and `start:worker` (`node dist/worker/main.js`) |
+| T-003 | `src/db/index.ts`, `test/support/db.ts` | `createPool`; `createTestDatabase()` |
+| T-009 | `src/ledger/index.ts` | `createEventProcessor` |
+| T-010 | `src/ingestion/index.ts` | `createSqsEventSource`, `runConsumer`, `identityMapper` |
+| T-010 | `test/support/localstack.ts` | `startSqs` |
+| T-012 | `src/api/server.ts`, `test/support/api.ts` | `buildServer`; `createTestApi`, `bearer` |
+| T-013 | `src/api/auth.ts` | `createJwtAuthenticator` |
+| T-014, T-015, T-016 | `src/api/routes/` | the working `POST /v1/platforms`, `POST /v1/platforms/{p}/fee-rules` and `GET /v1/platforms/{p}/vendors/{v}/balances` handlers |
+| T-017 | `src/jobs/scheduler.ts`, `src/jobs/registry.ts` | `startScheduler`, `createJobs` |
 
 ## Implementation details
 **Files**
@@ -59,11 +58,6 @@ AC-1 and AC-9 through real SQS (LocalStack), Postgres and HTTP.
 | modify | `README.md` | add "Running the service" |
 
 **Follow the pattern in:** `test/integration/ingestion/sqs-event-source.test.ts` (T-010) for LocalStack setup.
-
-**Libraries**
-| Library and version | Use it for | Add to manifest in this task? |
-|---------------------|------------|-------------------------------|
-| none new | | no |
 
 **Contracts to implement**
 ```ts

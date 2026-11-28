@@ -27,14 +27,15 @@ An operator can create a platform, and a repeat returns 409.
 - Fee rules → T-015
 
 ## Inputs from dependencies
-- T-011: `schema` in `src/api/contracts/create-platform.ts`: body
-  `z.strictObject({ platform_id: idSchema, name: z.string().min(1).max(200) })`, response
-  201 `{ platform_id, name, created_at }` plus the problem errors. Route: POST `/v1/platforms`,
-  roles `['operator']`, tenant `none`. The stub `handler` is in `src/api/routes/create-platform.ts`.
-  `ApiError` is in `src/api/api-error.ts`.
-- T-005: `createPlatform(db, { platformId, name }, actor) → { created, platform }` (`src/platforms/index.ts`).
-- T-012: `createTestApi(pool)`, `bearer(claims)` (`test/support/api.ts`). The server already
-  enforces the operator role and validation.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-011 | `src/api/contracts/create-platform.ts` | `schema` (POST `/v1/platforms`, roles `['operator']`, tenant `none`) |
+| T-011 | `src/api/routes/create-platform.ts` | the stub `handler` you replace |
+| T-011 | `src/api/api-error.ts` | `ApiError` |
+| T-005 | `src/platforms/index.ts` | `createPlatform` |
+| T-012 | `test/support/api.ts` | `createTestApi`, `bearer` |
+
+- The server already enforces the operator role and request validation.
 
 ## Implementation details
 **Files**
@@ -44,11 +45,6 @@ An operator can create a platform, and a repeat returns 409.
 | create | `test/integration/api/create-platform.test.ts` | |
 
 **Follow the pattern in:** `src/api/routes/create-platform.ts` (the stub's signature).
-
-**Libraries**
-| Library and version | Use it for | Add to manifest in this task? |
-|---------------------|------------|-------------------------------|
-| none new | | no |
 
 **Contracts to implement**
 ```http

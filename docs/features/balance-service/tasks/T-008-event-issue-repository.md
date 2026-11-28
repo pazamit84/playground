@@ -29,12 +29,13 @@ the gauges (T-034) can work in parallel without editing a shared file.
 - HTTP serialization → T-023
 
 ## Inputs from dependencies
-- T-004: table `event_issue(event_id PK, event_type, status IN ('pending','failed','resolved'), reason (FailureReason values), detail ≤ 1000 chars, payload jsonb, platform_id, payment_id, first_received_at, last_attempt_at, attempts int default 1, retry_until, resolved_at, resolved_by)`,
-  index `ix_issue_status_age (status, first_received_at, event_id)`, partial index
-  `ix_issue_pending_payment (payment_id) WHERE status='pending'`. Table `payment(payment_id PK, …)`.
-- T-006: `FailureReason` from `src/ledger/processor-types.ts`; `EventTypeOrUnknown` from
-  `src/ingestion/index.ts`.
-- T-003: `Queryable`, `Tx`, `PageRequest`, `Page`, `toPage` from `src/db/index.ts`; `createTestDatabase()`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-004 | `migrations/0002_ledger-schema.sql` | tables `event_issue` (indexes `ix_issue_status_age`, `ix_issue_pending_payment`) and `payment` |
+| T-006 | `src/ledger/processor-types.ts` | `FailureReason` |
+| T-006 | `src/ingestion/index.ts` | `EventTypeOrUnknown` |
+| T-003 | `src/db/index.ts` | `Queryable`, `Tx`, `PageRequest`, `Page`, `toPage` |
+| T-003 | `test/support/db.ts` | `createTestDatabase()` |
 
 ## Implementation details
 **Files**

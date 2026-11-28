@@ -34,15 +34,13 @@ rules below, and `listRuleVersions` / `getEffectiveRule` exist as typed stubs.
 - `listRuleVersions` body → T-029. `getEffectiveRule` body → T-039
 
 ## Inputs from dependencies
-- T-003: `Db`, `Tx`, `Queryable`, `withTransaction`, `PageRequest`, `Page`, `toPage` from
-  `src/db/index.ts`; `createTestDatabase()` from `test/support/db.ts`; tables:
-  - `platform(platform_id PK, name, created_at, created_by)`
-  - `vendor(platform_id, vendor_id, created_at, first_event_id NULL, PK(platform_id, vendor_id))`
-  - `fee_rule_version(id uuid, platform_id, vendor_id NULL, rate_ppm int NULL 0..1e6, fixed_amounts jsonb '{}', effective_from, created_at, created_by, created_by_role IN ('platform_admin','operator'), idempotency_key NULL, request_hash NULL)`,
-    `CHECK (rate_ppm IS NOT NULL OR vendor_id IS NOT NULL)`, FK `(platform_id, vendor_id) → vendor`,
-    index `ix_fee_rule_lookup (platform_id, vendor_id, effective_from DESC, created_at DESC)`,
-    unique `ux_fee_rule_idem (platform_id, idempotency_key) WHERE idempotency_key IS NOT NULL`.
-- T-001: `Actor`, `Role` from `src/shared/identity.ts`; `NotImplementedError` from `src/shared/errors.ts`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-003 | `src/db/index.ts` | `Db`, `Tx`, `Queryable`, `withTransaction`, `PageRequest`, `Page`, `toPage` |
+| T-003 | `test/support/db.ts` | `createTestDatabase()` |
+| T-003 | `migrations/0001_*.sql` | tables `platform`, `vendor`, `fee_rule_version`; indexes `ix_fee_rule_lookup`, `ux_fee_rule_idem` |
+| T-001 | `src/shared/identity.ts` | `Actor`, `Role` |
+| T-001 | `src/shared/errors.ts` | `NotImplementedError` |
 
 ## Implementation details
 **Files**

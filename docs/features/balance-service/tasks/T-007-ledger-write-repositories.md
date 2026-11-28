@@ -32,14 +32,12 @@ work inside a transaction and keep `balance_after_minor` and the balance rows ex
 - `src/ledger/index.ts` → T-009
 
 ## Inputs from dependencies
-- T-004 tables (exact columns in `migrations/0002_ledger-schema.sql`): `ledger_entry` (with
-  sequence `ledger_entry_id_seq`), `vendor_balance` (PK `(platform_id, vendor_id, currency)`, FK to
-  `vendor`, `balance_minor`, `last_entry_id`, `last_applied_at`, `last_occurred_at`,
-  `negative_since`), `platform_fee_balance` (PK `(platform_id, currency)`, same `last_*` columns,
-  no `negative_since`), `fee_daily (platform_id, currency, day, vendor_id, fee_minor)`,
-  `fee_monthly (… month …)`, `processed_event (event_id, event_type, received_at)`, and `vendor`
-  from 0001.
-- T-003: `Tx` from `src/db/index.ts` (`int8` arrives as `bigint`), `createTestDatabase()`.
+| From | Module path | Names used |
+|------|-------------|------------|
+| T-004 | `migrations/0002_ledger-schema.sql` | tables `ledger_entry` (sequence `ledger_entry_id_seq`), `vendor_balance`, `platform_fee_balance`, `fee_daily`, `fee_monthly`, `processed_event` |
+| T-003 | `migrations/0001_*.sql` | table `vendor` |
+| T-003 | `src/db/index.ts` | `Tx` (`int8` arrives as `bigint`) |
+| T-003 | `test/support/db.ts` | `createTestDatabase()` |
 
 ## Implementation details
 **Files**
