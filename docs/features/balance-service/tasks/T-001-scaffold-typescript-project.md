@@ -2,7 +2,7 @@
 id: T-001
 title: Scaffold the TypeScript project with all dependencies, config loader, logger, lint/format and CI
 milestone: M1
-status: todo
+status: done
 depends_on: []
 size: M
 ---
