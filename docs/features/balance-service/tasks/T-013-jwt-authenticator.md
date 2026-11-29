@@ -2,7 +2,7 @@
 id: T-013
 title: Implement the OIDC JWT authenticator with cached JWKS and configurable claim names
 milestone: M1
-status: todo
+status: done
 depends_on: [T-011]
 size: M
 ---
