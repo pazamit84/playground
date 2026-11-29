@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { type Db, type Tx, withTransaction } from '../db/index.ts';
+import { ensureVendor } from '../ledger/vendor-repository.ts';
 import type { Actor } from '../shared/identity.ts';
 import {
   EffectiveFromInPastError,
@@ -68,7 +69,8 @@ async function createInTransaction(tx: Tx, creation: RuleCreation): Promise<FeeR
   const effectiveFrom = input.effectiveFrom ?? creation.now;
   await assertEffectiveFromAllowed(tx, creation, effectiveFrom);
   if (input.vendorId !== null) {
-    await ensureVendorExists(tx, input.platformId, input.vendorId);
+    // Overrides may name vendors with no events yet; the foreign key needs the vendor row.
+    await ensureVendor(tx, input.platformId, input.vendorId, null);
   }
   return insertVersion(tx, creation, effectiveFrom);
 }
@@ -135,15 +137,6 @@ async function platformHasRuleVersions(tx: Tx, platformId: string): Promise<bool
     platformId,
   ]);
   return result.rowCount === 1;
-}
-
-/** Overrides may name vendors with no events yet, so the vendor row the foreign key needs is created. */
-async function ensureVendorExists(tx: Tx, platformId: string, vendorId: string): Promise<void> {
-  await tx.query(
-    `INSERT INTO vendor (platform_id, vendor_id, first_event_id) VALUES ($1, $2, NULL)
-     ON CONFLICT DO NOTHING`,
-    [platformId, vendorId],
-  );
 }
 
 async function insertVersion(
