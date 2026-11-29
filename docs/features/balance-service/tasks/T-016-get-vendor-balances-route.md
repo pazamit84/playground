@@ -2,7 +2,7 @@
 id: T-016
 title: Implement GET /v1/platforms/{platformId}/vendors/{vendorId}/balances (current balances)
 milestone: M1
-status: todo
+status: done
 depends_on: [T-004, T-012]
 size: S
 ---

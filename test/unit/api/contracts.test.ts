@@ -91,7 +91,11 @@ describe('routeTable', () => {
   });
 
   // Routes with real handlers are covered by their own integration tests.
-  const implementedRoutes = new Set(['create-platform', 'create-platform-fee-rule']);
+  const implementedRoutes = new Set([
+    'create-platform',
+    'create-platform-fee-rule',
+    'get-vendor-balances',
+  ]);
 
   it.each(
     routeTable
