@@ -1,4 +1,4 @@
-import { CreateQueueCommand, SQSClient } from '@aws-sdk/client-sqs';
+import { CreateQueueCommand, GetQueueAttributesCommand, SQSClient } from '@aws-sdk/client-sqs';
 import { LocalstackContainer } from '@testcontainers/localstack';
 
 const LOCALSTACK_IMAGE = 'localstack/localstack:4.4.0';
@@ -8,6 +8,8 @@ export interface LocalSqs {
   endpoint: string;
   region: string;
   createQueue(name: string): Promise<string>;
+  /** Messages in the queue, visible or in flight. */
+  queueDepth(queueUrl: string): Promise<number>;
   stop(): Promise<void>;
 }
 
@@ -32,6 +34,18 @@ export async function startSqs(): Promise<LocalSqs> {
         throw new Error(`LocalStack did not return a URL for queue ${name}`);
       }
       return created.QueueUrl;
+    },
+    queueDepth: async (queueUrl) => {
+      const { Attributes: attributes } = await client.send(
+        new GetQueueAttributesCommand({
+          QueueUrl: queueUrl,
+          AttributeNames: ['ApproximateNumberOfMessages', 'ApproximateNumberOfMessagesNotVisible'],
+        }),
+      );
+      return (
+        Number(attributes?.ApproximateNumberOfMessages) +
+        Number(attributes?.ApproximateNumberOfMessagesNotVisible)
+      );
     },
     stop: async () => {
       client.destroy();

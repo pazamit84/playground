@@ -1,4 +1,4 @@
-import { GetQueueAttributesCommand, SendMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
+import { SendMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSqsEventSource, type EventSource } from '../../../src/ingestion/index.ts';
 import { type LocalSqs, startSqs } from '../../support/localstack.ts';
@@ -34,19 +34,6 @@ async function send(queueUrl: string, body: string): Promise<string> {
   return sent.MessageId ?? '';
 }
 
-async function approximateMessageCount(queueUrl: string): Promise<number> {
-  const attributes = await client.send(
-    new GetQueueAttributesCommand({
-      QueueUrl: queueUrl,
-      AttributeNames: ['ApproximateNumberOfMessages', 'ApproximateNumberOfMessagesNotVisible'],
-    }),
-  );
-  return (
-    Number(attributes.Attributes?.ApproximateNumberOfMessages) +
-    Number(attributes.Attributes?.ApproximateNumberOfMessagesNotVisible)
-  );
-}
-
 describe('createSqsEventSource', () => {
   it('receives_a_sent_message_and_deletes_it_on_ack', async () => {
     const { queueUrl, source } = await newQueue();
@@ -65,7 +52,7 @@ describe('createSqsEventSource', () => {
       throw new Error('expected a message');
     }
     await source.ack(received);
-    expect(await approximateMessageCount(queueUrl)).toBe(0);
+    expect(await sqs.queueDepth(queueUrl)).toBe(0);
   });
 
   it('makes_a_released_message_receivable_again', async () => {

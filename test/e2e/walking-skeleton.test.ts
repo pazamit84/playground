@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { GetQueueAttributesCommand, SendMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
+import { SendMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSqsEventSource, identityMapper, runConsumer } from '../../src/ingestion/index.ts';
@@ -85,19 +85,6 @@ async function waitFor(condition: () => Promise<boolean>, deadlineMs: number): P
   }
 }
 
-async function queueIsEmpty(): Promise<boolean> {
-  const { Attributes: attributes } = await sqsClient.send(
-    new GetQueueAttributesCommand({
-      QueueUrl: queueUrl,
-      AttributeNames: ['ApproximateNumberOfMessages', 'ApproximateNumberOfMessagesNotVisible'],
-    }),
-  );
-  return (
-    Number(attributes?.ApproximateNumberOfMessages) === 0 &&
-    Number(attributes?.ApproximateNumberOfMessagesNotVisible) === 0
-  );
-}
-
 describe('walking skeleton', () => {
   it('turns_a_payment_on_sqs_into_a_balance_and_ignores_its_redelivery', async () => {
     expect(
@@ -118,7 +105,7 @@ describe('walking skeleton', () => {
     await waitFor(async () => (await usdBalanceOfV1()) === '89.70', BALANCE_DEADLINE_MS);
 
     await sqsClient.send(new SendMessageCommand({ QueueUrl: queueUrl, MessageBody: payment }));
-    await waitFor(queueIsEmpty, DRAIN_DEADLINE_MS);
+    await waitFor(async () => (await sqs.queueDepth(queueUrl)) === 0, DRAIN_DEADLINE_MS);
 
     expect(await usdBalanceOfV1()).toBe('89.70');
     const { rows } = await database.pool.query('SELECT count(*)::int AS count FROM ledger_entry');
