@@ -1,21 +1,11 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { ApiError } from './api-error.ts';
+import { stableJson } from './stable-json.ts';
 
 const FILTER_FINGERPRINT_LENGTH = 16;
 
 const cursorEnvelope = z.object({ k: z.unknown(), f: z.string() });
-
-/** JSON with object keys sorted, so equal filters always serialize to the same text. */
-function stableJson(value: unknown): string {
-  return JSON.stringify(value, (_key, nested: unknown) =>
-    typeof nested === 'object' && nested !== null && !Array.isArray(nested)
-      ? Object.fromEntries(
-          Object.entries(nested).sort(([left], [right]) => left.localeCompare(right)),
-        )
-      : nested,
-  );
-}
 
 function filterFingerprint(filters: Record<string, unknown>): string {
   return createHash('sha256')
