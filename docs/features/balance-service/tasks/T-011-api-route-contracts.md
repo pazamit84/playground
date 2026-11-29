@@ -2,7 +2,7 @@
 id: T-011
 title: Define the API contracts (route table, zod request/response schemas, handler types) with stub handlers for all 13 routes
 milestone: M1
-status: todo
+status: done
 depends_on: [T-006]
 size: L
 ---
