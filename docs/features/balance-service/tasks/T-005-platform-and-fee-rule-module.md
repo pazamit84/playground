@@ -2,7 +2,7 @@
 id: T-005
 title: Implement the platform repository and fee-rule versioning (create, lookup in effect) with read-query stubs
 milestone: M1
-status: todo
+status: done
 depends_on: [T-003]
 size: L
 ---
