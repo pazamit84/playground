@@ -2,7 +2,7 @@
 id: T-014
 title: Implement POST /v1/platforms (operator registers a platform)
 milestone: M1
-status: todo
+status: done
 depends_on: [T-005, T-012]
 size: S
 ---

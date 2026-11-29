@@ -90,17 +90,21 @@ describe('routeTable', () => {
     ]);
   });
 
-  it.each(routeTable.map((route) => [route.id, route]))(
-    'answers_501_from_the_%s_stub',
-    async (_id, route) => {
-      const context = { deps: {} as ApiDeps } as HandlerContext<RouteSchema>;
+  // Routes with real handlers are covered by their own integration tests.
+  const implementedRoutes = new Set(['create-platform']);
 
-      const error = await route.handler(context).catch((thrown: unknown) => thrown);
+  it.each(
+    routeTable
+      .filter((route) => !implementedRoutes.has(route.id))
+      .map((route) => [route.id, route]),
+  )('answers_501_from_the_%s_stub', async (_id, route) => {
+    const context = { deps: {} as ApiDeps } as HandlerContext<RouteSchema>;
 
-      expect(error).toBeInstanceOf(ApiError);
-      expect(error).toMatchObject({ status: 501, code: 'not_implemented' });
-    },
-  );
+    const error = await route.handler(context).catch((thrown: unknown) => thrown);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 501, code: 'not_implemented' });
+  });
 });
 
 describe('query schemas', () => {
