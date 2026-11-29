@@ -2,7 +2,7 @@
 id: T-006
 title: Implement the canonical event v1 parser and the EventProcessor contract types
 milestone: M1
-status: todo
+status: done
 depends_on: [T-002]
 size: M
 ---
