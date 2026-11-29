@@ -2,7 +2,7 @@
 id: T-010
 title: Implement the EventSource port, the SQS adapter and the consumer loop with ack-after-commit
 milestone: M1
-status: todo
+status: done
 depends_on: [T-006]
 size: M
 ---
