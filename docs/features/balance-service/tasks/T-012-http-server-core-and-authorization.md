@@ -2,7 +2,7 @@
 id: T-012
 title: Build the Fastify server (zod validation, problem+json errors, tenant authorization, rate limit, cursors, health, OpenAPI)
 milestone: M1
-status: todo
+status: done
 depends_on: [T-003, T-011]
 size: L
 ---
