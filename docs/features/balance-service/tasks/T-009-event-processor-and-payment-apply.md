@@ -2,7 +2,7 @@
 id: T-009
 title: Implement the EventProcessor (exactly-once process, invalid recording) and the payment apply path
 milestone: M1
-status: todo
+status: done
 depends_on: [T-005, T-006, T-007, T-008]
 size: L
 ---
