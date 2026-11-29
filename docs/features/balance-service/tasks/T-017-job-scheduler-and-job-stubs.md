@@ -2,7 +2,7 @@
 id: T-017
 title: Implement the worker job scheduler with advisory-lock leadership and no-op stubs for the four jobs
 milestone: M1
-status: todo
+status: done
 depends_on: [T-003, T-006]
 size: M
 ---
