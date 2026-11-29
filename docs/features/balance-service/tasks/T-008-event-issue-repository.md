@@ -2,7 +2,7 @@
 id: T-008
 title: Implement the event_issue repository for pending and failed events
 milestone: M1
-status: todo
+status: done
 depends_on: [T-004, T-006]
 size: M
 ---

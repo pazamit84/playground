@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { MAX_EVENT_AMOUNT_MINOR, minorUnitExponent, toMinor } from '../domain/index.ts';
+import { MAX_FAILURE_DETAIL_LENGTH } from '../ledger/processor-types.ts';
 
 const ID_PATTERN = /^[A-Za-z0-9._:-]+$/;
 const AMOUNT_PATTERN = /^\d+(\.\d+)?$/;
 const MAX_EVENT_ID_LENGTH = 128;
 const MAX_ENTITY_ID_LENGTH = 64;
-const MAX_DETAIL_LENGTH = 1000;
 const MAX_REPORTED_ISSUES = 3;
 const EVENT_TYPES = ['payment', 'refund', 'payout'] as const;
 
@@ -200,7 +200,7 @@ function invalid(candidate: unknown, detail: string): InvalidResult {
     eventId: failureEventId(candidate),
     eventType: failureEventType(candidate),
     reason: 'invalid_data',
-    detail: detail.slice(0, MAX_DETAIL_LENGTH),
+    detail: detail.slice(0, MAX_FAILURE_DETAIL_LENGTH),
     payload: candidate,
   };
 }

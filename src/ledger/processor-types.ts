@@ -12,6 +12,9 @@ export type FailureReason =
   | 'duplicate_refund_id'
   | 'duplicate_payout_id';
 
+/** The longest failure detail that is stored; longer details are truncated. */
+export const MAX_FAILURE_DETAIL_LENGTH = 1000;
+
 /** Display text for each failure reason. */
 export const FAILURE_REASON_TEXT: Readonly<Record<FailureReason, string>> = Object.freeze({
   invalid_data: 'invalid data',
