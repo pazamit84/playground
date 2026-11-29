@@ -2,7 +2,7 @@
 id: T-015
 title: Implement POST /v1/platforms/{platformId}/fee-rules with idempotency and the shared fee-rule body helpers
 milestone: M1
-status: todo
+status: done
 depends_on: [T-005, T-012]
 size: M
 ---

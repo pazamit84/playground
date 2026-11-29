@@ -2,7 +2,7 @@
 id: T-007
 title: Implement the ledger write repositories (postings with balance update, fee aggregates, idempotency marker, vendor upsert, payment lock)
 milestone: M1
-status: todo
+status: done
 depends_on: [T-004]
 size: M
 ---

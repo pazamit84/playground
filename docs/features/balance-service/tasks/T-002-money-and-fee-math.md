@@ -2,7 +2,7 @@
 id: T-002
 title: Implement exact money math (ISO 4217 table, minor units, fees, refund reversal)
 milestone: M1
-status: todo
+status: done
 depends_on: [T-001]
 size: M
 ---

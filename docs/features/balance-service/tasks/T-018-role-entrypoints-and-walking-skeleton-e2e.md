@@ -2,7 +2,7 @@
 id: T-018
 title: Wire the worker and api entrypoints, add the Dockerfile and prove the walking skeleton end to end
 milestone: M1
-status: todo
+status: done
 depends_on: [T-009, T-010, T-013, T-014, T-015, T-016, T-017]
 size: M
 ---

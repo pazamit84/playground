@@ -2,7 +2,7 @@
 id: T-004
 title: Add migration 0002 with the ledger, balance, aggregate and event-bookkeeping tables
 milestone: M1
-status: todo
+status: done
 depends_on: [T-003]
 size: M
 ---
