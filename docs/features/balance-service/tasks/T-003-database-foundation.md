@@ -2,7 +2,7 @@
 id: T-003
 title: Add the Postgres pool, transaction helper, migration runner, test-database fixture and the platform/fee-rule schema
 milestone: M1
-status: todo
+status: done
 depends_on: [T-001]
 size: M
 ---

@@ -12,6 +12,7 @@ import {
   toMinor,
   UnsupportedCurrencyError,
 } from '../../../src/domain/index.ts';
+import { captureError } from '../../support/errors.ts';
 
 describe('minorUnitExponent', () => {
   it.each([
@@ -150,12 +151,3 @@ describe('ppmToPercent', () => {
     expect(ppmToPercent(ppm)).toBe(expected);
   });
 });
-
-function captureError(action: () => unknown): unknown {
-  try {
-    action();
-  } catch (error) {
-    return error;
-  }
-  throw new Error('expected the action to throw');
-}
